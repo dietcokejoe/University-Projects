@@ -1,0 +1,251 @@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anta&display=swap" rel="stylesheet" />
+
+<div class="container" [class.dark-mode]="darkMode">
+  <div class="row mb-3">
+    <div class="col d-flex justify-content-end align-items-center">
+      <!-- <h2 class="animated-element flex-grow-1">LEADERBOARD</h2> -->
+      <div class="col d-flex justify-content-end align-items-center">
+        <h2 *ngIf="ismobile" class="animated-element flex-grow-1 kill"><span class="big-l">L</span>EADERBOARD</h2>
+        <h2 *ngIf="!ismobile" class="animated-element flex-grow-1 mobile-h2"><span class="big-l">L</span>EADERBOARD</h2>
+      </div>
+      <!-- <form class="form-inline" (ngSubmit)="submitForm()" #searchForm="ngForm">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-bottom-0 pe-0">
+            <i class="fas fa-search"></i>
+          </span>
+          <input
+            *ngIf="ismobile"
+            id="table-filtering-search"
+            class="form-control form-control-underline"
+            name="searchbar1"
+            type="text"
+            placeholder="Track / Albumst"
+            [(ngModel)]="filter.textInput"
+            (keyup.enter)="searchForm.ngSubmit.emit()"
+          />
+          <input
+            *ngIf="!ismobile"
+            id="table-filtering-search"
+            class="form-control form-control-underline-mobile"
+            name="searchbar2"
+            type="text"
+            placeholder="Search"
+            [(ngModel)]="filter.textInput"
+            (keyup.enter)="searchForm.ngSubmit.emit()"
+          />
+        </div>
+      </form> -->
+    </div>
+  </div>
+  <button id="back-to-top" class="btn btn-primary" style="position: fixed; bottom: 20px; right: 20px" (click)="scrollToTop()">
+    <!-- <i class="fas fa-arrow-up"></i> -->
+    <fa-icon [icon]="faArrowUp"></fa-icon>
+  </button>
+
+  <p>
+    <button
+      type="button"
+      class="btn btn-outline-primary animated-element"
+      (click)="collapse.toggle()"
+      [attr.aria-expanded]="!isCollapsed"
+      aria-controls="collapseExample"
+    >
+      <fa-icon [icon]="faFilter"></fa-icon>&nbsp;&nbsp;&nbsp;&nbsp;Set Filter
+    </button>
+  </p>
+  <div #collapse="ngbCollapse" [(ngbCollapse)]="isCollapsed">
+    <div class="card">
+      <div class="card-body">
+        <h4>Filter Setting</h4>
+        <div class="container mt-5">
+          <form>
+            <!-- Category -->
+            <div class="mb-3">
+              <label class="form-label"><h5>Category</h5></label>
+              <div class="d-flex">
+                <div class="form-check me-2">
+                  <input class="form-check-input" type="radio" name="category" id="track" value="track" [(ngModel)]="filter.category" />
+                  <label class="form-check-label" for="track">Track</label>
+                </div>
+                <div class="form-check me-2">
+                  <input class="form-check-input" type="radio" name="category" id="album" value="album" [(ngModel)]="filter.category" />
+                  <label class="form-check-label" for="album">Album</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Order By -->
+            <div class="mb-3">
+              <label class="form-label"><h5>Order By</h5></label>
+              <div class="d-flex">
+                <div class="form-check me-2">
+                  <input class="form-check-input" type="radio" name="orderBy" id="rating" value="rating" [(ngModel)]="filter.orderBy" />
+                  <label class="form-check-label" for="rating">Rating</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="orderBy" id="review" value="review" [(ngModel)]="filter.orderBy" />
+                  <label class="form-check-label" for="review">Review</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Time Pickers for Start Time and End Time -->
+            <div class="mb-3">
+              <label class="form-label"><h5>Release Date</h5></label>
+              <div class="d-flex">
+                <div class="me-3">
+                  <label for="startDate" class="form-label">Start Date</label>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="startDate"
+                    name="startDate"
+                    [(ngModel)]="filter.startTime"
+                    #startPicker
+                    (change)="endPicker.min = startPicker.value"
+                  />
+                </div>
+                <div>
+                  <label for="endDate" class="form-label">End Date</label>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="endDate"
+                    name="endDate"
+                    [(ngModel)]="filter.endTime"
+                    #endPicker
+                    (change)="startPicker.max = endPicker.value"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Order -->
+            <div class="mb-3">
+              <label class="form-label"><h5>Order</h5></label>
+              <div class="d-flex">
+                <div class="form-check me-2">
+                  <input class="form-check-input" type="radio" name="order" id="desc" value="desc" [(ngModel)]="filter.order" />
+                  <label class="form-check-label" for="desc">Reverse (High to Low)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="order" id="asc" value="asc" [(ngModel)]="filter.order" />
+                  <label class="form-check-label" for="asc">Ascending (Low to High)</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Text Input -->
+            <div class="mb-3">
+              <label for="textInput" class="form-label"><h5>Track Name / Album Name</h5></label>
+              <div>
+                <input
+                  type="text"
+                  class="form-control-underline filter-search"
+                  id="textInput"
+                  name="textInput"
+                  [(ngModel)]="filter.textInput"
+                />
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <!-- <button type="submit" class="btn btn-primary">Submit</button> -->
+            <button type="button" class="btn btn-primary" (click)="submitForm()">Submit</button>
+            <button type="button" class="btn btn-outline-*" (click)="clear()">Clear</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th scope="col" class="text-center align-middle table-text green anta-regular">#</th>
+        <th scope="col" class="table-text green anta-regular">Track</th>
+        <th *ngIf="ismobile && !isAlbum" scope="col" class="text-center align-middle table-text green anta-regular">Album</th>
+        <th *ngIf="ismobile && isAlbum" scope="col" class="text-center align-middle table-text green anta-regular"></th>
+        <th *ngIf="ismobile" scope="col" class="text-center align-middle table-text green anta-regular">Reviews</th>
+        <th scope="col" class="text-center align-middle table-text green anta-regular">Rating</th>
+        <th scope="col" class="text-center align-middle table-text green anta-regular" *ngIf="ismobile">Add</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let record of recordList; let i = index" [ngClass]="{ 'new-record-animation': record.newItem }" class="record-animation">
+        <th scope="row" class="text-center align-middle row-id allrow">{{ record.id }}</th>
+        <td>
+          <div class="d-flex align-items-center">
+            <a aria-label="Link to record review page" [routerLink]="['/rating', record.trackURI]">
+              <img
+                [src]="record.imgURL"
+                style="width: 90px; margin: 2px; border-radius: 7%"
+                class="img-normal img-zoom me-3"
+                alt="Album cover art for {{ record.album }} by {{ record.artist }}"
+              />
+            </a>
+            <div class="flex-grow-1">
+              <a aria-label="Link to record review page" [routerLink]="['/rating', record.trackURI]" class="text-left d-block">
+                <strong>{{ record.trackName }}</strong>
+                <p>{{ record.artist }}</p>
+              </a>
+            </div>
+          </div>
+        </td>
+        <td class="text-center align-middle row-album" *ngIf="ismobile">{{ record.album }}</td>
+        <td class="text-center align-middle row-reviews" *ngIf="ismobile">{{ record.reviews }}</td>
+        <td class="text-center align-middle row-rating">{{ record.rating | number: '1.0-2' }}</td>
+        <td class="text-center align-middle row-rating" *ngIf="ismobile">
+          <a (click)="openModal(record.trackURI, content)">
+            <!-- <img [src]="record.imgURL" style="width: 90px; margin: 2px; border-radius: 7%" class="img-normal img-zoom me-3"/> -->
+            <fa-icon [icon]="faSquarePlus" style="font-size: 26px"></fa-icon>
+          </a>
+          <!--          <a [routerLink]="['/', record.trackURI]" (click)="openModal(record.trackURI, content)">-->
+          <!--            &lt;!&ndash; <img [src]="record.imgURL" style="width: 90px; margin: 2px; border-radius: 7%" class="img-normal img-zoom me-3"/> &ndash;&gt;-->
+          <!--            <fa-icon [icon]="faSquarePlus" style="font-size: 26px"></fa-icon>-->
+          <!--          </a>-->
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="text-primary justify-content-center">
+    <span>No more data!</span><span> Can't find the song you want?</span
+    ><span><a aria-label="Link to add song from spotify" class="add" routerLink="/search"> Add from spotify!</a></span>
+  </div>
+</div>
+
+<ng-template #content let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">
+      Add to Your Folder
+      <span style="margin-left: 10px"></span>
+      <button
+        aria-label="Button to add a song to a folder"
+        class="btn btn-secondary btn-sm"
+        [routerLink]="['/addToFolder']"
+        (click)="modal.dismiss()"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder-plus" viewBox="0 0 16 16">
+          <path
+            d="m.5 3 .04.87a2 2 0 0 0-.342 1.311l.637 7A2 2 0 0 0 2.826 14H9v-1H2.826a1 1 0 0 1-.995-.91l-.637-7A1 1 0 0 1 2.19 4h11.62a1 1 0 0 1 .996 1.09L14.54 8h1.005l.256-2.819A2 2 0 0 0 13.81 3H9.828a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 6.172 1H2.5a2 2 0 0 0-2 2m5.672-1a1 1 0 0 1 .707.293L7.586 3H2.19q-.362.002-.683.12L1.5 2.98a1 1 0 0 1 1-.98z"
+          />
+          <path d="M13.5 9a.5.5 0 0 1 .5.5V11h1.5a.5.5 0 1 1 0 1H14v1.5a.5.5 0 1 1-1 0V12h-1.5a.5.5 0 0 1 0-1H13V9.5a.5.5 0 0 1 .5-.5" />
+        </svg>
+      </button>
+    </h4>
+    <button class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <ul class="list-group">
+      <li *ngFor="let folder of folderList" class="list-group-item" (click)="addToFolder(folder.folderId)">
+        <div class="d-flex align-items-center">
+          <img [src]="folder.imageURL" class="me-3" style="width: 50px; height: 50px" alt="Cover art for folder {{ folder.folderName }}" />
+          <span style="color: dimgrey; font-size: 20px">{{ folder.folderName }}</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</ng-template>
