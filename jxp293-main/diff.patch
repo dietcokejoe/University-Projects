@@ -1,0 +1,164 @@
+diff --git a/include/proactive.h b/include/proactive.h
+index 27a07ba..28f163b 100644
+--- a/include/proactive.h
++++ b/include/proactive.h
+@@ -1063,6 +1063,8 @@ typedef struct swsim__proactive_s
+ 
+     bool app_default_enable;
+     bool app_default_response_wait;
++
++    bool app_java_enable;
+     struct
+     {
+         uint8_t select_screen_last;
+diff --git a/src/apduh.c b/src/apduh.c
+index 89ec660..8a6cb35 100755
+--- a/src/apduh.c
++++ b/src/apduh.c
+@@ -13,6 +13,16 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <swicc/fs/common.h>
++#include <stdint.h>
++#include <stdlib.h>
++#include <errno.h>
++#include <sys/types.h>
++#include <sys/socket.h>
++#include <netinet/in.h>
++#include <netinet/tcp.h>
++#include <unistd.h>
++#include <sys/time.h>
++#include <arpa/inet.h>
+ 
+ /**
+  * @brief Handle the SELECT command in the proprietary class A0 of GSM 11.11.
+@@ -1609,6 +1619,32 @@ static swicc_ret_et apduh_gsm_bin_update(swicc_st *const swicc_state,
+     return apduh_3gpp_bin_update(swicc_state, cmd, res, procedure_count);
+ }
+ 
++
++uint32_t apdu_to_bytes(const swicc_apdu_cmd_st *cmd,uint8_t *out_buf,uint32_t out_buf_size)
++{
++    uint32_t idx = 0;
++    if (out_buf_size < 4)
++    return 0;
++    // Header
++    out_buf[idx++] = (uint8_t)cmd->hdr->cla.raw;
++    out_buf[idx++] = cmd->hdr->ins;
++    out_buf[idx++] = cmd->hdr->p1;
++    out_buf[idx++] = cmd->hdr->p2;
++    // P3 (Lc or Le)
++    if (cmd->p3 != NULL){
++        if (idx >= out_buf_size)
++            return 0;
++        out_buf[idx++] = *cmd->p3;
++    }
++    // Data
++    if (cmd->data != NULL && cmd->data->len > 0){
++        if (idx + cmd->data->len > out_buf_size)
++            return 0;
++        memcpy(&out_buf[idx], cmd->data->b, cmd->data->len);
++        idx += cmd->data->len;
++    }
++    return idx;
++}
+ swicc_ret_et sim_apduh_demux(swicc_st *const swicc_state,
+                              swicc_apdu_cmd_st const *const cmd,
+                              swicc_apdu_res_st *const res,
+@@ -1677,6 +1713,81 @@ swicc_ret_et sim_apduh_demux(swicc_st *const swicc_state,
+         /* The swICC does not parse proprietary CLAs beyond just the type. */
+         cmd->hdr->cla = sim_apdu_cmd_cla_parse(cmd->hdr->cla.raw);
+ 
++        swsim_st *const swsim_state = (swsim_st *)swicc_state->userdata;
++        if (swsim_state == NULL)
++        {
++            SWICC_APDUH_RES(res, SWICC_APDU_SW1_CHER_UNK, 0U, 0U);
++            return SWICC_RET_SUCCESS;
++        }
++        if (swsim_state->proactive.app_java_enable == true){
++            if (swsim_state->proactive.command_count == 0){
++                swsim_state->proactive.app_default.select_screen_new = 1;
++                swsim_state->proactive.app_default.select_screen_last = 0;
++            }
++            printf("socket\n");
++            struct sockaddr_in serv_addr;
++            uint16_t portnum = 5100;
++			int clientfd;
++
++		    if ((clientfd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
++                fprintf(stderr, "Error while creating the socket\n");
++				exit(1);
++            }
++		    serv_addr.sin_family = AF_INET;
++            serv_addr.sin_port = htons(portnum);
++            inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr);
++            if ((connect(clientfd, (struct sockaddr*) &serv_addr, sizeof(serv_addr))) < 0){
++                fprintf(stderr, "connect failed\n");
++                //exit(1);
++                //ret = SWICC_RET_SUCCESS;
++	        }
++            fprintf(stderr, "connected\n");
++
++            uint8_t apdu[260];
++            uint8_t header[2];
++            uint32_t apdu_len;
++            apdu_len = apdu_to_bytes(cmd, apdu, sizeof(apdu));
++            if (apdu_len <= 0){
++                break;
++            }
++            header[0] = (apdu_len >> 8) & 0xFF;
++            header[1] = apdu_len & 0xFF;
++            printf("%u\n", (unsigned int)apdu_len);
++            for (ssize_t i = 0; i < apdu_len; i++)
++	            printf("%02X ", apdu[i]);
++	        printf("\n");
++            if ((write(clientfd, header , sizeof(header))) < 0){
++	            printf("Write failed\n");
++            }
++            if ((write(clientfd, apdu , sizeof(apdu))) < 0){
++                printf("Write failed\n");
++            }
++            printf("Send\n");
++            char byteArray[512] = { 0 };
++            ssize_t n = read(clientfd, byteArray, sizeof(byteArray));
++            if (n <= 0){
++                break;
++            }
++            printf("%02X\n", byteArray[0]);
++            if(byteArray[1] != 0x00){
++                printf("recieved %zd byted:\n", n);
++                for (ssize_t i = 0; i < n; i++)
++                    printf("%02X ", byteArray[i]);
++                printf("\n");
++                memcpy(swsim_state->proactive.command, byteArray, (uint16_t)n);
++                swsim_state->proactive.command_length = (uint16_t)n;
++                swsim_state->proactive.app_default_response_wait =true;
++                swsim_state->proactive.envelope_length = 0;
++                res->sw1 = SWICC_APDU_SW1_NORM_NONE;
++                res->sw2 = 0U;
++                res->data.len = 0U;
++                ret = SWICC_RET_SUCCESS;
++                break;
++            }
++            close(clientfd);
++            fprintf(stderr, "close client\n");
++        }
++
+         /**
+          * The constraints on what instructions live in what CLA is described in
+          * ETSI TS 102 221 V16.4.0 clause.10.1.2 table.10.5.
+diff --git a/src/main.c b/src/main.c
+index efacfe1..a9da34d 100755
+--- a/src/main.c
++++ b/src/main.c
+@@ -145,8 +145,8 @@ int32_t main(int32_t const argc, char *const argv[argc])
+     if (swsim_init(&swsim_state, &swicc_state, path_fsjson_load,
+                    path_swiccfs) == 0)
+     {
+-        swsim_state.proactive.app_default_enable = true;
+-
++        swsim_state.proactive.app_default_enable = false;
++        swsim_state.proactive.app_java_enable = true;
+         ret = swicc_net_client_sig_register(sig_exit_handler);
+         if (ret == SWICC_RET_SUCCESS)
+         {

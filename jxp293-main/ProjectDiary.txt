@@ -1,0 +1,50 @@
+17/10/2025
+Had a meeting with Abhirup Ghosh discussing project ideas for my final year project. We browsed some papers together and discussed what would be feasible for a project for me. My main idea right now is to investigate a side channel attack on a piece of hardware and develop the attack. At the moment that looks like taking a dataset of said hardware device and then developing some code to extract relevant data from the dataset (i.e. a key or a secret).
+I’m not sure if this is the route I want to go down since it is much more of a coding heavy project than I had initially wanted. I want more of a research based project where I demonstrate and algorithm or something but I am not sure how that would work with side channel attacks.
+I am meeting on Tuesday with Marius to discuss my project a bit more since he is a Security Lecturer and specialises in hardware. Hopefully he can give me some guidance as to what my project could look like and into different areas to look for project ideas.
+
+Can emerging CPU features open new side channels?
+Extending speculative attacks
+How accurately and efficiently can automated tools flag vulnerable code?
+Can mitigations be optimized without sacrificing security?
+
+21/10/2025
+Had a meeting with Marius Muench discussing project ideas and I feel like I made a lot of progress. I have lots of project ideas now and areas to look into for research so I will spend the rest of the week reading about these and narrow down a list of what I am most interested in.
+
+My options are:
+Side channel attack with physical hardware
+Data forensics
+Software SIM  card research:
+    Extending the framework to include apps (like an extra layer of simulation over the top of the SIM coded in Java)
+    Investigating the certificates used by SIM cards and the permissions they allow from different apps to maybe find a vulnerability
+    Exploring the SIM cards connection to 5G communication satellites
+Reverse Engineering and IOT modem to understand it and maybe find vulnerabilities
+Looking at the connection between the baseband and SIM Card to see if any data leaks
+Investigating the new rust UEFI bios to see how its implemented and if there are any vulnerabilities there
+
+Things I'm reading up on are:
+    The hardware hacking book
+    Chip Whisperer
+
+28/10/2025
+Had another meeting with Marius Muench and decided I would research into SIM cards more as I have decided to do a project either extending the 
+Simurai SIM card to have an applet which I code or to investigate the certificates used on the Simurai.
+
+3/11/2025
+On the 29th I recieved an OmniKey and a test SIM card and I have been able to connect this to my laptop and read the data off of it.
+
+4/11/2025
+Sucessfully installed Hello,STK onto my test SIM card and tested it on an old phone
+
+10/11/2025
+Making a plan for the rest of the term week by week what I want to achieve
+
+Week 7 : research how to implement an applet and implement a simple one from scratch
+Week 8 : Decide on an applet I would like to implement onto the simurai
+Week 9 : Start implementing this applet
+Week 10 : Continue implementing
+Week 11 : Finish and start looking at security vulnerabilities over the winter break
+
+26/01/2026
+Implementing the applet onto a sim card was much harder than anticipated because of outdated documentation however I have created a simple hello world applet which uses Javacard and SimToolkit to create an applet which appears in the simtoolkit app on the phone and outputs hello world when clicked. I will upload this applet here along with the compiled cap file and a screenshot of what it looks like on the phone. From this point I will begin analyzing the traces that I can read between the phone and the sim card and discuss what I find in my report. This will help me to translate this process onto the simurai and implement the applet there.
+
